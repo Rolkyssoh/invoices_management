@@ -15,11 +15,15 @@ import type {
 } from "../types";
 import { validateRequired, INVOICE_STATUSES, formatCurrency } from "../types";
 import PageHeader from "./shared/PageHeader";
-import { SearchBar, DataTable, TableCell, ActionCell, FormModal } from "./shared";
+import { SearchBar, DataTable, TableCell, ActionCell, FormModal, RequiredMark } from "./shared";
 import InvoiceItemsEditor, { type DraftInvoiceItem } from "./invoices/InvoiceItemsEditor";
 import InvoicePDF from "./InvoicePDF";
 import { pdf } from "@react-pdf/renderer";
 import { invoke } from "@tauri-apps/api/core";
+
+type TaxRateMode = "20" | "10" | "other" | "none";
+
+type InvoiceFormState = Omit<CreateInvoiceRequest, "tax_rate"> & { tax_rate: number | null };
 
 export default function Invoices() {
   const { companyId, user } = useAuth();
@@ -34,8 +38,9 @@ export default function Invoices() {
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [draftItems, setDraftItems] = useState<DraftInvoiceItem[]>([]);
+  const [taxRateMode, setTaxRateMode] = useState<TaxRateMode>("20");
 
-  const [formData, setFormData] = useState<CreateInvoiceRequest>({
+  const [formData, setFormData] = useState<InvoiceFormState>({
     company_id: companyId || "",
     client_id: "",
     created_by: user?.id || "",
@@ -82,8 +87,8 @@ export default function Invoices() {
     }
   };
 
-  const calculateInvoiceTotals = (subtotal: number, taxRate: number, discount: number) => {
-    const taxAmount = subtotal * (taxRate / 100);
+  const calculateInvoiceTotals = (subtotal: number, taxRate: number | null, discount: number) => {
+    const taxAmount = taxRate ? subtotal * (taxRate / 100) : 0;
     const total = subtotal + taxAmount - discount;
     return { tax_amount: taxAmount, total };
   };
@@ -92,10 +97,31 @@ export default function Invoices() {
     return items.reduce((sum, item) => sum + item.total_price_ht, 0);
   };
 
-  const recalculateFromItems = (items: DraftInvoiceItem[], taxRate: number, discount: number) => {
+  const recalculateFromItems = (items: DraftInvoiceItem[], taxRate: number | null, discount: number) => {
     const subtotal = calculateItemsSubtotal(items);
     const totals = calculateInvoiceTotals(subtotal, taxRate, discount);
     setFormData((prev) => ({ ...prev, subtotal, ...totals }));
+  };
+
+  const applyTaxRate = (taxRate: number | null) => {
+    const subtotal = calculateItemsSubtotal(draftItems);
+    const totals = calculateInvoiceTotals(subtotal, taxRate, formData.discount);
+    setFormData((prev) => ({ ...prev, tax_rate: taxRate, subtotal, ...totals }));
+  };
+
+  const handleTaxRateModeChange = (mode: TaxRateMode) => {
+    setTaxRateMode(mode);
+    if (mode === "20") applyTaxRate(20);
+    else if (mode === "10") applyTaxRate(10);
+    else if (mode === "none") applyTaxRate(null);
+    else applyTaxRate(formData.tax_rate ?? 0);
+  };
+
+  const getTaxRateMode = (taxRate: number): TaxRateMode => {
+    if (taxRate === 20) return "20";
+    if (taxRate === 10) return "10";
+    if (taxRate === 0) return "none";
+    return "other";
   };
 
   const validateForm = (): boolean => {
@@ -140,6 +166,7 @@ export default function Invoices() {
       // Ensure company_id and created_by are set to current user's values
       const invoiceData = {
         ...formData,
+        tax_rate: formData.tax_rate ?? 0,
         company_id: companyId,
         created_by: user.id,
       };
@@ -229,13 +256,14 @@ export default function Invoices() {
       issue_date: invoice.issue_date,
       due_date: invoice.due_date,
       subtotal,
-      tax_rate: invoice.tax_rate,
+      tax_rate: invoice.tax_rate === 0 ? null : invoice.tax_rate,
       tax_amount: totals.tax_amount,
       discount: invoice.discount,
       total: totals.total,
       notes: invoice.notes,
     });
     setDraftItems(linkedItems);
+    setTaxRateMode(getTaxRateMode(invoice.tax_rate));
     setErrors([]);
     setShowModal(true);
   };
@@ -387,6 +415,7 @@ export default function Invoices() {
     });
     setErrors([]);
     setDraftItems([]);
+    setTaxRateMode("20");
   };
 
   const openCreateModal = () => {
@@ -521,7 +550,7 @@ export default function Invoices() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Entreprise *</label>
+              <label className="text-sm font-medium text-gray-700">Entreprise <RequiredMark /></label>
               <select
                 value={formData.company_id}
                 onChange={(e) => setFormData({ ...formData, company_id: e.target.value })}
@@ -536,7 +565,7 @@ export default function Invoices() {
               </select>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Client *</label>
+              <label className="text-sm font-medium text-gray-700">Client <RequiredMark /></label>
               <select
                 value={formData.client_id}
                 onChange={(e) => setFormData({ ...formData, client_id: e.target.value })}
@@ -554,7 +583,7 @@ export default function Invoices() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Créé par *</label>
+              <label className="text-sm font-medium text-gray-700">Créé par <RequiredMark /></label>
               <select
                 value={formData.created_by}
                 onChange={(e) => {
@@ -597,7 +626,7 @@ export default function Invoices() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-gray-700">Numéro de facture *</label>
+            <label className="text-sm font-medium text-gray-700">Numéro de facture <RequiredMark /></label>
             <input
               type="text"
               value={formData.invoice_number}
@@ -611,7 +640,7 @@ export default function Invoices() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Date d'émission *</label>
+              <label className="text-sm font-medium text-gray-700">Date d'émission <RequiredMark /></label>
               <input
                 type="date"
                 value={formData.issue_date}
@@ -620,7 +649,7 @@ export default function Invoices() {
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Date d'échéance *</label>
+              <label className="text-sm font-medium text-gray-700">Date d'échéance <RequiredMark /></label>
               <input
                 type="date"
                 value={formData.due_date}
@@ -643,15 +672,38 @@ export default function Invoices() {
             </div>
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-gray-700">Taux de TVA (%)</label>
-              <input
-                type="number"
-                step="0.01"
-                value={formData.tax_rate}
-                disabled
-                className="px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-lg text-gray-600 w-full text-sm"
-              />
+              <select
+                value={taxRateMode}
+                onChange={(e) => handleTaxRateModeChange(e.target.value as TaxRateMode)}
+                className="px-4 py-1.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all w-full text-sm"
+              >
+                <option value="20">20 %</option>
+                <option value="10">10 %</option>
+                <option value="other">Autre…</option>
+                <option value="none">Aucune (TVA non applicable)</option>
+              </select>
             </div>
           </div>
+
+          {taxRateMode === "other" && (
+            <div className="grid grid-cols-2 gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-gray-700">Taux de TVA personnalisé (%)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={formData.tax_rate ?? ""}
+                  onChange={(e) => {
+                    const value = e.target.value === "" ? 0 : Number(e.target.value);
+                    applyTaxRate(Number.isNaN(value) ? 0 : value);
+                  }}
+                  className="px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all w-full text-sm"
+                  placeholder="Saisir un taux"
+                />
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
@@ -664,16 +716,18 @@ export default function Invoices() {
                 className="px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-lg text-gray-600 w-full text-sm"
               />
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Montant TVA calculé</label>
-              <input
-                type="number"
-                step="0.01"
-                value={formData.tax_amount}
-                readOnly
-                className="px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-lg text-gray-600 w-full text-sm"
-              />
-            </div>
+            {taxRateMode !== "none" && (
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-gray-700">Montant TVA calculé</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={formData.tax_amount}
+                  readOnly
+                  className="px-4 py-2.5 border border-gray-200 bg-gray-50 rounded-lg text-gray-600 w-full text-sm"
+                />
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-4">

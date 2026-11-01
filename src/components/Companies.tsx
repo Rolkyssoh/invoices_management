@@ -5,7 +5,7 @@ import { api } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
 import type { Company, CreateCompanyRequest, UpdateCompanyRequest } from "../types";
 import { validateRequired, validateEmail } from "../types";
-import { SearchBar, DataTable, TableCell, ActionCell, FormModal } from "./shared";
+import { SearchBar, DataTable, TableCell, ActionCell, FormModal, RequiredMark } from "./shared";
 import PageHeader from "./shared/PageHeader";
 
 export default function Companies() {
@@ -351,7 +351,7 @@ export default function Companies() {
               )}
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-gray-700">Nom de l'entreprise *</label>
+                <label className="text-sm font-medium text-gray-700">Nom de l'entreprise <RequiredMark /></label>
                 <input
                   type="text"
                   value={formData.name}
@@ -363,7 +363,7 @@ export default function Companies() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-sm font-medium text-gray-700">Email *</label>
+                  <label className="text-sm font-medium text-gray-700">Email <RequiredMark /></label>
                   <input
                     type="email"
                     value={formData.email}
@@ -373,7 +373,7 @@ export default function Companies() {
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-sm font-medium text-gray-700">Téléphone 1 *</label>
+                  <label className="text-sm font-medium text-gray-700">Téléphone 1 <RequiredMark /></label>
                   <input
                     type="tel"
                     value={formData.phone1}
@@ -421,7 +421,7 @@ export default function Companies() {
               )}
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-gray-700">Adresse *</label>
+                <label className="text-sm font-medium text-gray-700">Adresse <RequiredMark /></label>
                 <input
                   type="text"
                   value={formData.address}
@@ -444,7 +444,7 @@ export default function Companies() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-sm font-medium text-gray-700">Identification Fiscale (IF) *</label>
+                  <label className="text-sm font-medium text-gray-700">Identification Fiscale (IF) <RequiredMark /></label>
                   <input
                     type="text"
                     value={formData.tax_number}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Building2, CheckCircle, AlertCircle } from "lucide-react";
 import { api } from "../services/api";
+import { RequiredMark } from "./shared";
 
 interface CompanySetupProps {
   onComplete: () => void;
@@ -109,7 +110,7 @@ export function CompanySetup({ onComplete }: CompanySetupProps) {
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Nom de l'entreprise *
+                  Nom de l'entreprise <RequiredMark />
                 </label>
                 <input
                   type="text"
@@ -122,7 +123,7 @@ export function CompanySetup({ onComplete }: CompanySetupProps) {
 
               <div className="col-span-2">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Adresse *
+                  Adresse <RequiredMark />
                 </label>
                 <input
                   type="text"
@@ -135,7 +136,7 @@ export function CompanySetup({ onComplete }: CompanySetupProps) {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Téléphone *
+                  Téléphone <RequiredMark />
                 </label>
                 <input
                   type="tel"
@@ -161,7 +162,7 @@ export function CompanySetup({ onComplete }: CompanySetupProps) {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Email de l'entreprise *
+                  Email de l'entreprise <RequiredMark />
                 </label>
                 <input
                   type="email"
@@ -174,7 +175,7 @@ export function CompanySetup({ onComplete }: CompanySetupProps) {
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Identification Fiscale (IF) *
+                  Identification Fiscale (IF) <RequiredMark />
                 </label>
                 <input
                   type="text"

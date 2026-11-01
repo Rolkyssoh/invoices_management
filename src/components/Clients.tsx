@@ -4,7 +4,7 @@ import { api } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
 import type { Client, Company, CreateClientRequest, UpdateClientRequest } from "../types";
 import { validateRequired, validateEmail } from "../types";
-import { ActionCell, DataTable, FormModal, SearchBar, TableCell } from "./shared";
+import { ActionCell, DataTable, FormModal, RequiredMark, SearchBar, TableCell } from "./shared";
 import PageHeader from "./shared/PageHeader";
 
 export default function Clients() {
@@ -240,7 +240,7 @@ export default function Clients() {
               )}
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-gray-700">Entreprise *</label>
+                <label className="text-sm font-medium text-gray-700">Entreprise <RequiredMark /></label>
                 <select
                   value={formData.company_id}
                   onChange={(e) => setFormData({ ...formData, company_id: e.target.value })}
@@ -256,7 +256,7 @@ export default function Clients() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-gray-700">Nom du client *</label>
+                <label className="text-sm font-medium text-gray-700">Nom du client <RequiredMark /></label>
                 <input
                   type="text"
                   value={formData.name}
@@ -268,7 +268,7 @@ export default function Clients() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-sm font-medium text-gray-700">Email *</label>
+                  <label className="text-sm font-medium text-gray-700">Email <RequiredMark /></label>
                   <input
                     type="email"
                     value={formData.email}
@@ -278,7 +278,7 @@ export default function Clients() {
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-sm font-medium text-gray-700">Téléphone *</label>
+                  <label className="text-sm font-medium text-gray-700">Téléphone <RequiredMark /></label>
                   <input
                     type="tel"
                     value={formData.phone}
@@ -290,7 +290,7 @@ export default function Clients() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <label className="text-sm font-medium text-gray-700">Adresse *</label>
+                <label className="text-sm font-medium text-gray-700">Adresse <RequiredMark /></label>
                 <input
                   type="text"
                   value={formData.address}

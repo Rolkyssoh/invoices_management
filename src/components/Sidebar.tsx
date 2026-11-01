@@ -130,7 +130,7 @@ function SidebarContent({ activeTab, setActiveTab, isOpen, setIsOpen, onLogout, 
               <span>Déconnexion</span>
             </button>
             <p className="text-xs text-gray-500 text-center pt-2">
-              © 2024 ERP Invoices
+              © 2026 ERP Invoices
             </p>
           </div>
         </div>

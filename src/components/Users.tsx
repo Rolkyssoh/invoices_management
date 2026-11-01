@@ -5,7 +5,7 @@ import { useAuth } from "../contexts/AuthContext";
 import type { User, Company, CreateUserRequest, UpdateUserRequest, UserRole } from "../types";
 import { validateRequired, validateEmail, USER_ROLES } from "../types";
 import PageHeader from "./shared/PageHeader";
-import { SearchBar, DataTable, TableCell, ActionCell, FormModal } from "./shared";
+import { SearchBar, DataTable, TableCell, ActionCell, FormModal, RequiredMark } from "./shared";
 
 export default function Users() {
   const { companyId, user: currentUser } = useAuth();
@@ -295,7 +295,7 @@ export default function Users() {
           {/* Company selection: Admins can choose any, managers are limited to their company */}
           {isAdmin && (
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Entreprise *</label>
+              <label className="text-sm font-medium text-gray-700">Entreprise <RequiredMark /></label>
               <select
                 value={formData.company_id}
                 onChange={(e) => setFormData({ ...formData, company_id: e.target.value })}
@@ -312,7 +312,7 @@ export default function Users() {
           )}
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-gray-700">Nom complet *</label>
+            <label className="text-sm font-medium text-gray-700">Nom complet <RequiredMark /></label>
             <input
               type="text"
               value={formData.name}
@@ -323,7 +323,7 @@ export default function Users() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-gray-700">Email *</label>
+            <label className="text-sm font-medium text-gray-700">Email <RequiredMark /></label>
             <input
               type="email"
               value={formData.email}
@@ -335,7 +335,7 @@ export default function Users() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Rôle *</label>
+              <label className="text-sm font-medium text-gray-700">Rôle <RequiredMark /></label>
               <select
                 value={formData.role}
                 onChange={(e) => setFormData({ ...formData, role: e.target.value })}

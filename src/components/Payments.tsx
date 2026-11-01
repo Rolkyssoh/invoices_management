@@ -5,7 +5,7 @@ import { useAuth } from "../contexts/AuthContext";
 import type { Payment, Invoice, User, Company, CreatePaymentRequest, UpdatePaymentRequest } from "../types";
 import { validateRequired, PAYMENT_METHODS, formatCurrency } from "../types";
 import PageHeader from "./shared/PageHeader";
-import { SearchBar, DataTable, TableCell, ActionCell, FormModal } from "./shared";
+import { SearchBar, DataTable, TableCell, ActionCell, FormModal, RequiredMark } from "./shared";
 
 export default function Payments() {
   const { companyId, user } = useAuth();
@@ -379,7 +379,7 @@ export default function Payments() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Facture *</label>
+              <label className="text-sm font-medium text-gray-700">Facture <RequiredMark /></label>
               <select
                 value={formData.invoice_id}
                 onChange={(e) => setFormData({ ...formData, invoice_id: e.target.value })}
@@ -394,7 +394,7 @@ export default function Payments() {
               </select>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Enregistré par *</label>
+              <label className="text-sm font-medium text-gray-700">Enregistré par <RequiredMark /></label>
               <select
                 value={formData.recorded_by}
                 onChange={(e) => setFormData({ ...formData, recorded_by: e.target.value })}
@@ -412,7 +412,7 @@ export default function Payments() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Montant *</label>
+              <label className="text-sm font-medium text-gray-700">Montant <RequiredMark /></label>
               <input
                 type="number"
                 min="0.01"
@@ -424,7 +424,7 @@ export default function Payments() {
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Méthode de paiement *</label>
+              <label className="text-sm font-medium text-gray-700">Méthode de paiement <RequiredMark /></label>
               <select
                 value={formData.method}
                 onChange={(e) => setFormData({ ...formData, method: e.target.value })}
@@ -441,7 +441,7 @@ export default function Payments() {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Date de paiement *</label>
+              <label className="text-sm font-medium text-gray-700">Date de paiement <RequiredMark /></label>
               <input
                 type="date"
                 value={formData.payment_date}

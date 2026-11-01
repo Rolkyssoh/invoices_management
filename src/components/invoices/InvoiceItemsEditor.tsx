@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Plus, X, Edit2, Trash2 } from "lucide-react";
 import type { CreateInvoiceItemRequest } from "../../types";
 import { formatCurrency, validateRequired } from "../../types";
-import { DataTable, TableCell } from "../shared";
+import { DataTable, TableCell, RequiredMark } from "../shared";
 
 export type DraftInvoiceItem = Omit<CreateInvoiceItemRequest, "invoice_id"> & { id?: string };
 
@@ -78,7 +78,7 @@ export default function InvoiceItemsEditor({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className="text-sm font-medium text-gray-700">Lignes de facture *</label>
+        <label className="text-sm font-medium text-gray-700">Lignes de facture <RequiredMark /></label>
         <button
           type="button"
           onClick={() => {
@@ -112,7 +112,7 @@ export default function InvoiceItemsEditor({
             </button>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-gray-700">Description *</label>
+            <label className="text-sm font-medium text-gray-700">Désignation <RequiredMark /></label>
             <textarea
               value={itemForm.description}
               onChange={(e) => setItemForm({ ...itemForm, description: e.target.value })}
@@ -122,7 +122,7 @@ export default function InvoiceItemsEditor({
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Qté *</label>
+              <label className="text-sm font-medium text-gray-700">Qté <RequiredMark /></label>
               <input
                 type="number"
                 min="1"
@@ -140,7 +140,7 @@ export default function InvoiceItemsEditor({
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-gray-700">Prix unitaire *</label>
+              <label className="text-sm font-medium text-gray-700">Prix unitaire <RequiredMark /></label>
               <input
                 type="number"
                 min="0"

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { User, ArrowRight, AlertCircle } from "lucide-react";
 import { api } from "../services/api";
+import { RequiredMark } from "./shared";
 
 interface FirstTimeSetupProps {
   defaultEmail: string;
@@ -120,7 +121,7 @@ export function FirstTimeSetup({ defaultEmail, defaultPassword, onComplete }: Fi
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Nom complet *
+                    Nom complet <RequiredMark />
                   </label>
                   <input
                     type="text"
@@ -133,7 +134,7 @@ export function FirstTimeSetup({ defaultEmail, defaultPassword, onComplete }: Fi
 
                 <div className="col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Email *
+                    Email <RequiredMark />
                   </label>
                   <input
                     type="email"
@@ -146,7 +147,7 @@ export function FirstTimeSetup({ defaultEmail, defaultPassword, onComplete }: Fi
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Nouveau mot de passe *
+                    Nouveau mot de passe <RequiredMark />
                   </label>
                   <input
                     type="password"
@@ -159,7 +160,7 @@ export function FirstTimeSetup({ defaultEmail, defaultPassword, onComplete }: Fi
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Confirmer le mot de passe *
+                    Confirmer le mot de passe <RequiredMark />
                   </label>
                   <input
                     type="password"
