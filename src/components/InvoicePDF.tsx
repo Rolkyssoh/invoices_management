@@ -290,7 +290,7 @@ const InvoicePDF: React.FC<InvoicePDFProps> = ({
           </View>
           <View style={{flexDirection:'row'}}>
             <Text>{`SARL AU Capitale: ${formatCurrency(Number(company.capital))} / `}</Text>
-            <Text>{` GSM: ${[company.phone1, 'company.phone2', company.phone3].filter(Boolean).join(',')} / `}</Text>
+            <Text>{` GSM: ${[company.phone1, company.phone2, company.phone3].filter(Boolean).join(',')} / `}</Text>
             <Text>{` Email: ${company.email}`}</Text>
           </View>
           <Text style={{textAlign:'center', fontWeight:'bold'}}>
